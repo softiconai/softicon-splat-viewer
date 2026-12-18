@@ -24,6 +24,16 @@ const CameraPanel = ( { setAttributes, scan, ask } ) => {
 		}
 	};
 
+	// the preview plays the intro from the start view; it never plays there by itself
+	const playIntro = async () => {
+		const answer = await ask( 'intro' );
+		if ( ! answer ) {
+			createWarningNotice( __( 'Wait until the scan has loaded in the preview, then try again.', 'softicon-splat-viewer' ), { type: 'snackbar' } );
+		} else if ( ! answer.played ) {
+			createWarningNotice( __( 'Your device asks for less motion, so the intro is skipped here, as it is for visitors who ask the same.', 'softicon-splat-viewer' ), { type: 'snackbar' } );
+		}
+	};
+
 	return <Panel id="camera" title={ __( 'Camera', 'softicon-splat-viewer' ) }>
 		<Tiles
 			label={ __( 'Mode', 'softicon-splat-viewer' ) }
@@ -74,6 +84,16 @@ const CameraPanel = ( { setAttributes, scan, ask } ) => {
 				__next40pxDefaultSize
 			/> }
 		</> }
+		<ToggleRow
+			label={ __( 'Start with a short fly-in', 'softicon-splat-viewer' ) }
+			tip={ __( 'Once the scan has loaded, the camera glides in from further out to the start view, once per page. A touch, drag or key stops it. Skipped for visitors who ask their device for less motion.', 'softicon-splat-viewer' ) }
+			checked={ 'fly' === scan.intro }
+			onChange={ ( on ) => setAttributes( { intro: on ? 'fly' : 'none' } ) }
+		/>
+		{ 'fly' === scan.intro && <div>
+			<Button variant="secondary" onClick={ playIntro }>{ __( 'Play the intro', 'softicon-splat-viewer' ) }</Button>
+			<p className="alsvHelp">{ __( 'Plays it here once. The page plays it by itself.', 'softicon-splat-viewer' ) }</p>
+		</div> }
 		<ToggleRow
 			label={ __( 'Zoom with the wheel and pinch', 'softicon-splat-viewer' ) }
 			tip={ __( 'Turn off when the scan sits in a long page, so the mouse wheel scrolls the page instead. In Walk mode the wheel moves forward and back.', 'softicon-splat-viewer' ) }

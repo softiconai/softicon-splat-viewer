@@ -5,8 +5,10 @@ import { HelpCards, Panel, PanelGroup } from '../../../vendor/softicon-tools/com
 import { helpCards } from '../../../utils/options';
 import FilePanel from '../File/FilePanel';
 import OrientationPanel from './OrientationPanel';
+import CropPanel from './CropPanel';
 import CameraPanel from './CameraPanel';
 import HotspotsPanel from './HotspotsPanel';
+import MeasurePanel from './MeasurePanel';
 import PosterPanel from './PosterPanel';
 import DisplayPanel from './DisplayPanel';
 import LoadingPanel from './LoadingPanel';
@@ -27,8 +29,10 @@ const Settings = ( props ) => {
 			<PanelGroup key={ panel } initial={ panel ? 'hotspots' : 'file' }>
 				<FilePanel { ...props } />
 				<OrientationPanel { ...props } />
+				<CropPanel { ...props } />
 				<CameraPanel { ...props } />
 				<HotspotsPanel { ...props } />
+				<MeasurePanel { ...props } />
 				<PosterPanel { ...props } />
 				<DisplayPanel { ...props } />
 				<LoadingPanel { ...props } />

@@ -16,6 +16,9 @@ class Block {
 	const LOADS    = array( 'visible', 'click' );
 	const QUALITY  = array( 'auto', 'high', 'low' );
 	const BACKS    = array( 'dark', 'light', 'transparent' );
+	const UNITS    = array( 'cm', 'mm', 'm', 'in', 'ft' );
+	const INTROS   = array( 'none', 'fly' );
+	const SCALE    = 100000;
 	const FAR      = 10000;
 
 	public function __construct() {
@@ -61,10 +64,10 @@ class Block {
 		return substr( sanitize_key( self::text( $data, $key ) ), 0, 40 );
 	}
 
-	// a number in min..max, or null
-	public static function num( $data, $key, $min, $max ) {
+	// a number in min..max, or null; $places: decimals kept
+	public static function num( $data, $key, $min, $max, $places = 3 ) {
 		$value = is_array( $data ) && isset( $data[ $key ] ) && is_numeric( $data[ $key ] ) && ! is_bool( $data[ $key ] ) ? (float) $data[ $key ] : INF;
-		return $value >= $min && $value <= $max ? round( $value, 3 ) : null;
+		return $value >= $min && $value <= $max ? round( $value, $places ) : null;
 	}
 
 	public static function flag( $data, $key, $fallback ) {
@@ -141,6 +144,16 @@ class Block {
 		);
 	}
 
+	// a hotspot's view for the guided tour (camera place and the point it looks at), or null
+	public static function view( $raw ) {
+		$position = self::vec( $raw, 'position' );
+		$target   = self::vec( $raw, 'target' );
+		return null !== $position && null !== $target ? array(
+			'position' => $position,
+			'target'   => $target,
+		) : null;
+	}
+
 	// null when the hotspot has no place, no type or nothing to show
 	public static function hotspot( $raw, $index ) {
 		$type     = self::text( $raw, 'type' );
@@ -158,6 +171,7 @@ class Block {
 			'imageId'  => isset( $raw['imageId'] ) && is_scalar( $raw['imageId'] ) ? absint( $raw['imageId'] ) : 0,
 			'imageUrl' => self::link( self::text( $raw, 'imageUrl' ) ),
 			'url'      => self::link( self::text( $raw, 'url' ) ),
+			'view'     => self::view( isset( $raw['view'] ) && is_array( $raw['view'] ) ? $raw['view'] : array() ),
 		);
 		$shows = 'link' === $type ? '' !== $spot['url'] : '' !== $spot['title'] . $spot['text'] . $spot['imageUrl'];
 		return $shows ? $spot : null;
@@ -224,6 +238,31 @@ class Block {
 			'hotspots'   => self::flag( $raw, 'showHotspotToggle', true ),
 			'autoRotate' => self::flag( $raw, 'showAutoRotate', false ),
 			'mode'       => self::flag( $raw, 'showModeSwitch', false ),
+			'tour'       => self::flag( $raw, 'showTour', false ),
+			'measure'    => self::flag( $raw, 'showMeasure', false ),
+		);
+	}
+
+	// the ruler: how many metres one unit of the scan is (0: not set, no ruler), and the unit visitors read
+	public static function measure( $raw ) {
+		$scale = self::num( $raw, 'realScale', 0, self::SCALE, 6 );
+		return array(
+			'scale' => null === $scale ? 0.0 : $scale,
+			'unit'  => self::pick( $raw, 'realUnit', self::UNITS ),
+		);
+	}
+
+	// the crop box in the scan's own coordinates, or null when it is off or no box (each min below its max)
+	public static function crop( $raw ) {
+		$box = isset( $raw['cropBox'] ) && is_array( $raw['cropBox'] ) ? $raw['cropBox'] : array();
+		$min = self::vec( $box, 'min' );
+		$max = self::vec( $box, 'max' );
+		if ( ! self::flag( $raw, 'crop', false ) || null === $min || null === $max || $min[0] >= $max[0] || $min[1] >= $max[1] || $min[2] >= $max[2] ) {
+			return null;
+		}
+		return array(
+			'min' => $min,
+			'max' => $max,
 		);
 	}
 
@@ -246,6 +285,9 @@ class Block {
 			'loadMode'  => self::pick( $attributes, 'loadMode', self::LOADS ),
 			'look'      => self::look( $attributes ),
 			'toolbar'   => self::toolbar( $attributes ),
+			'measure'   => self::measure( $attributes ),
+			'crop'      => self::crop( $attributes ),
+			'intro'     => self::pick( $attributes, 'intro', self::INTROS ),
 		);
 	}
 

@@ -10,3 +10,12 @@ export const helpCards = [
 
 // what the file input offers
 export const accept = '.spz,.ply,.splat,.ksplat,.sog';
+
+// the ruler's units (utils/data.js realUnits)
+export const unitOptions = [
+	{ value: 'mm', label: __( 'Millimetres (mm)', 'softicon-splat-viewer' ) },
+	{ value: 'cm', label: __( 'Centimetres (cm)', 'softicon-splat-viewer' ) },
+	{ value: 'm', label: __( 'Metres (m)', 'softicon-splat-viewer' ) },
+	{ value: 'in', label: __( 'Inches (in)', 'softicon-splat-viewer' ) },
+	{ value: 'ft', label: __( 'Feet (ft)', 'softicon-splat-viewer' ) },
+];

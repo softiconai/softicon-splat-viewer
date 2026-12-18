@@ -2,9 +2,9 @@
 Contributors: softiconai
 Tags: gaussian splatting, 3d scan, splat, 3d viewer, block
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,10 @@ Made for shops with one-of-a-kind products (handmade pieces, ceramics, furniture
 * **Orbit or walk** – go around an object, or walk inside a room: drag to look around, W A S D or the arrow keys to walk, two fingers on a phone.
 * **Your starting view** – turn and zoom the scan, then press **Use the current view**. Visitors start there. Or let the block frame the whole scan for you.
 * **Hotspots** – click on the scan to place one, drag it to move it. An info hotspot opens a card with a title, text and an image; a link hotspot opens any page, such as "Book now" or "Add to cart". Up to 50 per scan. Hotspots behind the scan fade out.
+* **Guided tour** – Previous and Next buttons glide the camera from hotspot to hotspot, in your order, with "2 / 7" and each hotspot's title and text. Save a view for each stop, or let the block look at it for you.
+* **Ruler with real size** – set the true size once (click two points on the scan, type the real distance), and visitors measure anything on the scan in mm, cm, m, inches or feet.
+* **Crop box** – six sliders hide what is outside a box, such as the table, the floor or stray specks around an object. The file itself is not changed and still loads whole.
+* **Intro fly-in** – once the scan has loaded, the camera glides in from further out to your start view, once per page. Skipped for visitors who ask for less motion.
 * **Turn on its own** – the scan turns slowly, at your speed, until the visitor takes over. It stays still for visitors who ask their device for less motion.
 * **Poster** – capture the current view as an image for the Media Library, or choose your own. It shows until the scan has loaded, to visitors whose browser cannot show 3D, and to search engines.
 * **Load on click** – the page shows the poster with a "View in 3D" button, and nothing of the scan loads before it is pressed. Good for big files, long pages and phones.
@@ -84,11 +88,33 @@ Yes. Drag with a finger to turn, pinch to zoom, two fingers to walk forward in W
 
 Yes. Make the scan under **3D Scans**, then paste its shortcode into the product description.
 
+= Does the crop box make the file smaller? =
+
+No. It hides splats while drawing, and the whole file still loads. To make the file smaller, cut the scan in a splat editor such as SuperSplat and save it as .spz.
+
+= How exact is the ruler? =
+
+As exact as the real size you set and the scan itself. Splat surfaces are soft, so a measurement can be a few percent off; the ruler says "about".
+
 = Does it connect to any outside service? =
 
 No. The plugin itself connects to nothing, and the viewer is on your site. If you paste a file or image address from another website, visitors' browsers load that file from there.
 
+== Screenshots ==
+
+1. Two Splat Viewer blocks on the front end: one waits for a "View in 3D" click, the other shows numbered hotspots and the visitor buttons (start view, hotspots, turn on its own, walk inside, full screen).
+2. The block in the editor shows the real 3D scan. Upload a .spz, .ply, .splat, .ksplat or .sog file and set it up in the sidebar.
+3. The Display and Loading settings: height, rounded corners, background, hotspot color, visitor buttons, load on view or on click, and quality.
+4. 3D Scans in the admin menu. Copy a scan's shortcode and paste it into a WooCommerce product, a classic page or a page builder.
+
 == Changelog ==
+
+= 1.1.0 =
+* New: guided tour. Previous and Next glide the camera to each hotspot in turn, with a "1 / N" counter and the hotspot's title and text. Each hotspot can keep its own tour view.
+* New: ruler with real size. Set the true size once in the editor; visitors measure between two points on the scan in mm, cm, m, inches or feet.
+* New: crop box. Hide the splats outside a box while drawing; the file is not changed.
+* New: intro fly-in. The camera glides in once to the start view after the scan has loaded; skipped under reduced motion.
+* All four are off by default, so existing blocks look and work as before. The shortcode takes them too: show_tour, show_measure, real_scale, real_unit, crop and intro.
 
 = 1.0.0 =
 * First release.

@@ -17,6 +17,8 @@ class Shortcode {
 	const CHOICES = array(
 		'loadMode' => Block::LOADS,
 		'quality'  => Block::QUALITY,
+		'realUnit' => Block::UNITS,
+		'intro'    => Block::INTROS,
 	);
 
 	public function __construct() {
@@ -160,6 +162,9 @@ class Shortcode {
 		}
 		if ( 'radius' === $name ) {
 			return null !== Block::num( $data, $name, 0, 100 );
+		}
+		if ( 'realScale' === $name ) {
+			return null !== Block::num( $data, $name, 0, Block::SCALE, 6 );
 		}
 		return true;
 	}

@@ -96,6 +96,49 @@ const useHotspots = ( ref, attributes, setAttributes, isSelected, config ) => {
 	return { placing, setPlacing, selected, setSelected, panel };
 };
 
+// The ruler's real size: the block turns the preview's ruler on (alsv:measure) and hears the distance between the
+// two points clicked, in the scan's own units (alsv:edit, action measure), or that Esc stopped it.
+const useMeasure = ( ref, isSelected ) => {
+	const [ setting, setSetting ] = useState( false );
+	const [ distance, setDistance ] = useState( 0 );
+
+	useEffect( () => {
+		if ( ! isSelected ) {
+			setSetting( false );
+		}
+	}, [ isSelected ] );
+
+	useEffect( () => {
+		const el = ref.current;
+		if ( ! el ) {
+			return;
+		}
+		const onEdit = ( event ) => {
+			const { action, distance: value, stop } = event.detail || {};
+			if ( 'measure' !== action ) {
+				return;
+			}
+			if ( stop ) {
+				setSetting( false );
+			} else if ( value > 0 ) {
+				setDistance( value );
+			}
+		};
+		el.addEventListener( 'alsv:edit', onEdit );
+		return () => el.removeEventListener( 'alsv:edit', onEdit );
+	}, [ ref ] );
+
+	useEffect( () => {
+		const el = ref.current;
+		const CustomEvent = el?.ownerDocument.defaultView.CustomEvent;
+		if ( CustomEvent ) {
+			el.dispatchEvent( new CustomEvent( 'alsv:measure', { detail: { on: setting } } ) );
+		}
+	}, [ ref, setting ] );
+
+	return { setting, setSetting, distance, setDistance };
+};
+
 const Edit = ( { attributes, setAttributes, isSelected } ) => {
 	// a block installed from the inserter's search gets these only in the top window
 	const assetsRef = useIframeAssets( [ 'softicon-splat-viewer-style-css', 'softicon-splat-viewer-editor-style-css' ] );
@@ -113,6 +156,7 @@ const Edit = ( { attributes, setAttributes, isSelected } ) => {
 	const config = JSON.stringify( { ...site, scan, editor: true } );
 	useViewer( ref, config );
 	const hotspots = useHotspots( ref, attributes, setAttributes, isSelected, config );
+	const measuring = useMeasure( ref, isSelected );
 
 	const look = scan ? lookProps( scan.look ) : null;
 	const blockProps = useBlockProps( {
@@ -136,7 +180,7 @@ const Edit = ( { attributes, setAttributes, isSelected } ) => {
 		/>;
 
 	return <>
-		{ scan && <Settings { ...{ attributes, setAttributes, scan, ask, ...hotspots } } /> }
+		{ scan && <Settings { ...{ attributes, setAttributes, scan, ask, measuring, ...hotspots } } /> }
 
 		<div { ...blockProps }>
 			{ scan

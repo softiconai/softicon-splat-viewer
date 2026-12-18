@@ -1,6 +1,6 @@
 {
 	"name": "softicon-splat-viewer",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "Gaussian splat and 3D scan viewer block for WordPress: orientation, camera and hotspots set in the block editor",
 	"main": "build/index.js",
 	"scripts": {

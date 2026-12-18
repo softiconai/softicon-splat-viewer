@@ -8,6 +8,12 @@ export const cameraModes = [ 'orbit', 'walk' ];
 export const loadModes = [ 'visible', 'click' ];
 export const qualities = [ 'auto', 'high', 'low' ];
 export const backgrounds = [ 'dark', 'light', 'transparent' ];
+// the ruler's units (the first is the default) and how many metres one of each is
+export const realUnits = [ 'cm', 'mm', 'm', 'in', 'ft' ];
+export const metres = { cm: 0.01, mm: 0.001, m: 1, in: 0.0254, ft: 0.3048 };
+export const intros = [ 'none', 'fly' ];
+// the ruler's scale: metres per unit of the scan, 0 when not set
+export const maxScale = 100000;
 const FAR = 10000;
 
 // like wp_strip_all_tags(): tags go, and so does what is inside script and style; a < that starts no tag
@@ -25,15 +31,15 @@ const lines = ( value, max ) => [ ...text( value ).replace( /%[a-f0-9]{2}/gi, ''
 // as sanitize_key() keeps it
 export const idOf = ( value ) => text( value ).toLowerCase().replace( /[^a-z0-9_-]/g, '' ).slice( 0, 40 );
 
-const round = ( value ) => Math.round( value * 1000 ) / 1000;
+const round = ( value, places = 3 ) => Math.round( value * ( 10 ** places ) ) / ( 10 ** places );
 
 const isObject = ( value ) => !! value && 'object' === typeof value && ! Array.isArray( value );
 const part = ( value ) => ( isObject( value ) ? value : {} );
 
-// a number in min..max, or null; strings as PHP's is_numeric() takes them
-export const num = ( value, min, max ) => {
+// a number in min..max, or null; strings as PHP's is_numeric() takes them; places: decimals kept
+export const num = ( value, min, max, places = 3 ) => {
 	const number = 'string' === typeof value && /^\s*[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i.test( value ) ? Number( value ) : value;
-	return 'number' === typeof number && Number.isFinite( number ) && number >= min && number <= max ? round( number ) : null;
+	return 'number' === typeof number && Number.isFinite( number ) && number >= min && number <= max ? round( number, places ) : null;
 };
 
 const flag = ( value, fallback ) => ( 'boolean' === typeof value ? value : fallback );
@@ -122,6 +128,14 @@ export const cleanCamera = ( raw ) => {
 	};
 };
 
+// a hotspot's view for the guided tour (camera place and the point it looks at), or null
+export const cleanView = ( raw ) => {
+	const value = part( raw );
+	const position = vec( value.position );
+	const target = vec( value.target );
+	return position && target ? { position, target } : null;
+};
+
 // null when the hotspot has no place, no type or nothing to show; the editor's preview (drafts) keeps one
 // with nothing to show yet, marked draft, so a new hotspot is there the moment it is placed
 export const cleanHotspot = ( raw, index, drafts = false ) => {
@@ -140,6 +154,7 @@ export const cleanHotspot = ( raw, index, drafts = false ) => {
 		imageId: absint( value.imageId ),
 		imageUrl: link( value.imageUrl ),
 		url: link( value.url ),
+		view: cleanView( value.view ),
 	};
 	const shows = 'link' === type ? !! spot.url : !! ( spot.title + spot.text + spot.imageUrl );
 	if ( shows ) {
@@ -204,7 +219,26 @@ export const cleanToolbar = ( value ) => ( {
 	hotspots: flag( value.showHotspotToggle, true ),
 	autoRotate: flag( value.showAutoRotate, false ),
 	mode: flag( value.showModeSwitch, false ),
+	tour: flag( value.showTour, false ),
+	measure: flag( value.showMeasure, false ),
 } );
+
+// the ruler: how many metres one unit of the scan is (0: not set, no ruler), and the unit visitors read
+export const cleanMeasure = ( value ) => ( {
+	scale: num( value.realScale, 0, maxScale, 6 ) ?? 0,
+	unit: pick( value.realUnit, realUnits ),
+} );
+
+// the crop box in the scan's own coordinates, or null when it is off or no box (each min below its max)
+export const cleanCrop = ( value ) => {
+	const box = part( value.cropBox );
+	const min = vec( box.min );
+	const max = vec( box.max );
+	if ( ! flag( value.crop, false ) || ! min || ! max || min.some( ( item, index ) => item >= max[ index ] ) ) {
+		return null;
+	}
+	return { min, max };
+};
 
 // what the page shows, or null without a file; drafts: the editor's preview, see cleanHotspot()
 export const cleanData = ( attributes, drafts = false ) => {
@@ -222,6 +256,9 @@ export const cleanData = ( attributes, drafts = false ) => {
 		loadMode: pick( value.loadMode, loadModes ),
 		look: cleanLook( value ),
 		toolbar: cleanToolbar( value ),
+		measure: cleanMeasure( value ),
+		crop: cleanCrop( value ),
+		intro: pick( value.intro, intros ),
 	};
 };
 

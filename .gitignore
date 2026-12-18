@@ -16,6 +16,7 @@ build/
 # Private project notes, kept out of the public repo
 PROJECT-NOTES.md
 CLAUDE.md
+COMPETITORS.md
 
 # Local credentials, marketing and the demo scans (large files, own license)
 svn.txt

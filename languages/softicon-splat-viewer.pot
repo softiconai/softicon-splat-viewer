@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SoftIcon Splat Viewer 1.0.0\n"
+"Project-Id-Version: SoftIcon Splat Viewer 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/softicon-splat-viewer\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-27T05:15:42+00:00\n"
+"POT-Creation-Date: 2026-12-18T04:54:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: softicon-splat-viewer\n"
@@ -38,90 +38,90 @@ msgstr ""
 msgid "Turn on JavaScript to see this 3D scan."
 msgstr ""
 
-#: includes/class-shortcode.php:50
 #: includes/class-shortcode.php:52
+#: includes/class-shortcode.php:54
 msgid "3D Scans"
 msgstr ""
 
-#: includes/class-shortcode.php:51
+#: includes/class-shortcode.php:53
 msgid "3D Scan"
 msgstr ""
 
-#: includes/class-shortcode.php:53
-#: includes/class-shortcode.php:54
+#: includes/class-shortcode.php:55
+#: includes/class-shortcode.php:56
 msgid "Add a scan"
 msgstr ""
 
-#: includes/class-shortcode.php:55
+#: includes/class-shortcode.php:57
 msgid "Edit scan"
 msgstr ""
 
-#: includes/class-shortcode.php:56
+#: includes/class-shortcode.php:58
 msgid "All Scans"
 msgstr ""
 
-#: includes/class-shortcode.php:57
+#: includes/class-shortcode.php:59
 msgid "No scans yet."
 msgstr ""
 
-#: includes/class-shortcode.php:58
+#: includes/class-shortcode.php:60
 msgid "No scans in the trash."
 msgstr ""
 
-#: includes/class-shortcode.php:59
+#: includes/class-shortcode.php:61
 msgid "Search scans"
 msgstr ""
 
-#: includes/class-shortcode.php:60
+#: includes/class-shortcode.php:62
 msgid "New scan"
 msgstr ""
 
-#: includes/class-shortcode.php:61
+#: includes/class-shortcode.php:63
 msgid "View scan"
 msgstr ""
 
-#: includes/class-shortcode.php:62
+#: includes/class-shortcode.php:64
 msgid "Scan published."
 msgstr ""
 
-#: includes/class-shortcode.php:63
+#: includes/class-shortcode.php:65
 msgid "Scan updated."
 msgstr ""
 
-#: includes/class-shortcode.php:64
+#: includes/class-shortcode.php:66
 msgid "Scan reverted to draft."
 msgstr ""
 
-#: includes/class-shortcode.php:65
+#: includes/class-shortcode.php:67
 msgid "Scan scheduled."
 msgstr ""
 
-#: includes/class-shortcode.php:66
+#: includes/class-shortcode.php:68
 msgid "Scans list"
 msgstr ""
 
-#: includes/class-shortcode.php:67
+#: includes/class-shortcode.php:69
 msgid "Filter scans list"
 msgstr ""
 
 #. translators: %s: the shortcode options that were left out, such as "heigth, load=later"
-#: includes/class-shortcode.php:106
+#: includes/class-shortcode.php:108
 #, php-format
 msgid "3D scan shortcode: left out %s (a setting the shortcode cannot change, or a value it cannot take). Only people who can edit this scan see this note."
 msgstr ""
 
-#: includes/class-shortcode.php:175
 #: includes/class-shortcode.php:180
-#: build/index.js:18
+#: includes/class-shortcode.php:185
+#: build/index.js:27
 msgid "Shortcode"
 msgstr ""
 
-#: includes/class-shortcode.php:180
+#: includes/class-shortcode.php:185
 msgid "Click to copy"
 msgstr ""
 
-#: includes/class-shortcode.php:190
-#: build/index.js:18
+#: includes/class-shortcode.php:195
+#: build/index.js:27
 msgid "Copied"
 msgstr ""
 
@@ -148,6 +148,26 @@ msgstr ""
 
 #: build/index.js:2
 msgid "More plugins"
+msgstr ""
+
+#: build/index.js:2
+msgid "Millimetres (mm)"
+msgstr ""
+
+#: build/index.js:2
+msgid "Centimetres (cm)"
+msgstr ""
+
+#: build/index.js:2
+msgid "Metres (m)"
+msgstr ""
+
+#: build/index.js:2
+msgid "Inches (in)"
+msgstr ""
+
+#: build/index.js:2
+msgid "Feet (ft)"
 msgstr ""
 
 #: build/index.js:2
@@ -181,13 +201,14 @@ msgid "This file is %s MB, so it may load slowly on phones. A .spz file is usual
 msgstr ""
 
 #: build/index.js:11
-#: build/index.js:17
+#: build/index.js:23
 msgid "Replace"
 msgstr ""
 
 #: build/index.js:11
-#: build/index.js:17
-#: build/index.js:18
+#: build/index.js:23
+#: build/index.js:24
+#: build/index.js:27
 msgid "Remove"
 msgstr ""
 
@@ -232,7 +253,9 @@ msgid "Makes the scan bigger or smaller compared with the camera. Mostly useful 
 msgstr ""
 
 #: build/index.js:17
-#: build/index.js:18
+#: build/index.js:23
+#: build/index.js:24
+#: build/index.js:27
 msgid "Wait until the scan has loaded in the preview, then try again."
 msgstr ""
 
@@ -245,401 +268,541 @@ msgid "Moves the middle of the scan to the middle of the view, so it turns aroun
 msgstr ""
 
 #: build/index.js:17
+msgid "Crop"
+msgstr ""
+
+#: build/index.js:17
+msgid "Crop the scan"
+msgstr ""
+
+#: build/index.js:17
+msgid "Hides what is outside a box, such as the table, the floor or stray specks around a scanned object. The file is not changed and still loads whole; to make it smaller, cut it in a splat editor such as SuperSplat and save it as .spz."
+msgstr ""
+
+#: build/index.js:17
+msgid "Waiting for the scan to load in the preview…"
+msgstr ""
+
+#: build/index.js:17
+msgid "Box"
+msgstr ""
+
+#: build/index.js:17
+msgid "Along the scan's own axes, so they turn with it. Move a slider and watch the preview: what leaves the box disappears."
+msgstr ""
+
+#. translators: %s: an axis, X, Y or Z
+#: build/index.js:20
+#, js-format
+msgid "%s from"
+msgstr ""
+
+#. translators: %s: an axis, X, Y or Z
+#: build/index.js:23
+#, js-format
+msgid "%s to"
+msgstr ""
+
+#: build/index.js:23
 msgid "Camera"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Mode"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Orbit turns around the scan, for objects. Walk moves inside it, for rooms: drag to look around, W A S D or the arrow keys to walk, two fingers on a phone."
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Orbit"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Walk"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Start view"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Turn and zoom the scan in the preview until it looks right, then press \"Use the current view\". Visitors start from there."
 msgstr ""
 
-#: build/index.js:17
-#: build/index.js:18
+#: build/index.js:23
+#: build/index.js:27
 msgid "Use the current view"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Automatic"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Visitors start from the view you saved."
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Automatic: the whole scan fills the view."
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Field of view"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Degrees. Wider shows more of a room, narrower looks closer."
 msgstr ""
 
-#: build/index.js:17
-#: build/index.js:18
+#: build/index.js:23
+#: build/index.js:27
 #: build/view.js:7
 msgid "Turn on its own"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "The scan turns slowly until the visitor touches it. Off for visitors who ask their device for less motion."
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Turning speed"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
+msgid "Start with a short fly-in"
+msgstr ""
+
+#: build/index.js:23
+msgid "Once the scan has loaded, the camera glides in from further out to the start view, once per page. A touch, drag or key stops it. Skipped for visitors who ask their device for less motion."
+msgstr ""
+
+#: build/index.js:23
+msgid "Your device asks for less motion, so the intro is skipped here, as it is for visitors who ask the same."
+msgstr ""
+
+#: build/index.js:23
+msgid "Play the intro"
+msgstr ""
+
+#: build/index.js:23
+msgid "Plays it here once. The page plays it by itself."
+msgstr ""
+
+#: build/index.js:23
 msgid "Zoom with the wheel and pinch"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Turn off when the scan sits in a long page, so the mouse wheel scrolls the page instead. In Walk mode the wheel moves forward and back."
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Untitled"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Not shown yet"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Type"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Info card"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Link"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Label"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Title"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Shown beside the hotspot when the mouse is over it."
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Link address"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Text"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Image"
 msgstr ""
 
-#: build/index.js:17
-#: build/index.js:18
+#: build/index.js:23
+#: build/index.js:27
 msgid "Choose an image"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Add the link address. Until then this hotspot is not shown on the page."
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Add a title, text or image. Until then this hotspot is not shown on the page."
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
+msgid "Tour view"
+msgstr ""
+
+#: build/index.js:23
+msgid "Where the guided tour takes the camera for this hotspot. Turn and zoom the preview, then press \"Use the current view\"."
+msgstr ""
+
+#: build/index.js:23
+msgid "The tour shows the view you saved."
+msgstr ""
+
+#: build/index.js:23
+msgid "Automatic: the tour looks at the hotspot from outside the scan."
+msgstr ""
+
+#: build/index.js:23
 msgid "To move it, drag the hotspot in the preview."
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Remove hotspot"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Hotspots"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Add"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Press \"Add a hotspot\", then click on the scan in the preview where it goes. With the keyboard: Enter on the preview places it in the middle of the view, Esc stops."
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Stop adding"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Add a hotspot"
 msgstr ""
 
-#: build/index.js:17
+#: build/index.js:23
 msgid "Click on the scan in the preview where the hotspot goes."
 msgstr ""
 
 #. translators: %d: the most hotspots one scan can have
-#: build/index.js:18
+#: build/index.js:24
 #, js-format
 msgid "A scan can have %d hotspot."
 msgid_plural "A scan can have %d hotspots."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/index.js:18
+#: build/index.js:24
+#: build/view.js:7
+msgid "Guided tour"
+msgstr ""
+
+#: build/index.js:24
+msgid "Previous and Next buttons for visitors: the camera glides to each hotspot in this order and shows its title and text. Each hotspot can keep its own tour view."
+msgstr ""
+
+#: build/index.js:24
+msgid "Ruler"
+msgstr ""
+
+#: build/index.js:24
+msgid "Ruler for visitors"
+msgstr ""
+
+#: build/index.js:24
+msgid "A ruler button: visitors click two points on the scan and read the distance between them. Splat surfaces are soft, so it says \"about\"."
+msgstr ""
+
+#: build/index.js:24
+msgid "Real size"
+msgstr ""
+
+#: build/index.js:24
+msgid "Phone scans have no true size. Press \"Set the real size\", click two points on the scan in the preview whose real distance you know (the width of a table, the height of a vase), then type that distance."
+msgstr ""
+
+#: build/index.js:24
+msgid "Stop"
+msgstr ""
+
+#: build/index.js:24
+msgid "Set the real size"
+msgstr ""
+
+#: build/index.js:24
+msgid "Click two points on the scan in the preview. With the keyboard: Enter on the preview marks the middle of the view, Esc stops."
+msgstr ""
+
+#. translators: %s: how long one unit of the 3D scan is, like 12.5 cm
+#: build/index.js:27
+#, js-format
+msgid "Set: one unit of the scan is %s."
+msgstr ""
+
+#: build/index.js:27
+msgid "Not set yet. Until it is, visitors get no ruler."
+msgstr ""
+
+#: build/index.js:27
+msgid "Real distance between the two points"
+msgstr ""
+
+#: build/index.js:27
+msgid "Unit"
+msgstr ""
+
+#: build/index.js:27
+msgid "Save the real size"
+msgstr ""
+
+#: build/index.js:27
+msgid "Unit visitors read"
+msgstr ""
+
+#: build/index.js:27
 msgid "The poster could not be saved."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Poster"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Picture"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Shown until the 3D scan has loaded, to visitors whose browser cannot show 3D, and to search engines."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Poster saved to the Media Library."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Turn the scan in the preview until it looks right, then press \"Use the current view\"."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Description (alt text)"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "What the scan shows, for visitors who cannot see it and for search engines. Also the name screen readers hear for the viewer."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Use 100 to 3000 px, or 10 to 100 vh. Until then the default height is used."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "This color cannot be used here. Pick another one, or type a #hex color."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Display"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Height"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "100 to 3000 px, or 10 to 100 vh (a share of the screen height: 100vh fills the screen). Empty: 480 px."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Height on phones"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "For screens up to 600px wide. Empty: the same as above."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Rounded corners (px)"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Background"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Behind the scan. None lets the page show through. The poster you capture gets the same background."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Dark"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Light"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "None"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Colors"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Own background"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Hotspot"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Buttons for visitors"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "In the corner of the viewer, once the scan has loaded."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 #: build/view.js:7
 msgid "Back to the start view"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 #: build/view.js:7
 msgid "Full screen"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Show or hide the hotspots"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Only when the scan has hotspots."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Visitors start or stop the turning (Orbit only)."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 #: build/view.js:7
 msgid "Walk inside"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Visitors switch between going around the scan and walking inside it."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Loading"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Load the scan"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "On click, the page shows the poster with a \"View in 3D\" button, and nothing of the scan loads before a visitor presses it. Good for big files and long pages. The preview here always loads."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "When in view"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "On click"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Quality"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Auto draws a little softer on phones, so the scan turns smoothly. Low is quickest everywhere."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Auto"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "High"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Low"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Paste it in a WooCommerce product description, the Classic Editor, Elementor or any page builder to show this scan there."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Copy"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "It shows the scan once it is published."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Change a setting in one place"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Add a setting to the shortcode to change it only where you paste it; this scan keeps its own everywhere else. For example:"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "More:"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Yes or no settings take yes, no, true, false, 1 or 0. A name or value the scan does not know is left out, with a note that only its editors see."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Help"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Email:"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Click on the scan where the hotspot goes. Esc stops."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
+#: build/view.js:10
 msgid "No scan there. Click on the scan itself."
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Splat Viewer"
 msgstr ""
 
-#: build/index.js:18
+#: build/index.js:27
 msgid "Upload a 3D scan (Gaussian splat) or choose one from the Media Library: .spz, .ply, .splat, .ksplat or .sog. Phone apps such as Scaniverse, Polycam or Luma make these files."
 msgstr ""
 
@@ -681,6 +844,38 @@ msgstr ""
 
 #: build/view.js:7
 msgid "Show the hotspots"
+msgstr ""
+
+#: build/view.js:7
+msgid "Measure"
+msgstr ""
+
+#: build/view.js:7
+msgid "Previous hotspot"
+msgstr ""
+
+#: build/view.js:7
+msgid "Next hotspot"
+msgstr ""
+
+#. translators: 1: the tour stop shown now, 2: how many stops the tour has
+#: build/view.js:10
+#, js-format
+msgid "%1$d / %2$d"
+msgstr ""
+
+#: build/view.js:10
+msgid "Click two points on the scan to measure between them. With the keyboard: turn the scan, then Enter marks the middle of the view. Esc stops."
+msgstr ""
+
+#: build/view.js:10
+msgid "Now click the second point."
+msgstr ""
+
+#. translators: %s: a measured length with its unit, like 38 cm
+#: build/view.js:13
+#, js-format
+msgid "About %s"
 msgstr ""
 
 #: build/block.json

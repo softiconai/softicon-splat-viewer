@@ -1,11 +1,14 @@
 // The 3D viewer: Spark draws the Gaussian splats inside a three.js scene. Loaded as its own chunk by view.js,
 // only when the block is near the screen. Plain JS, no React; the editor drives it with the same config and asks
-// it questions (alsv:ask) that only it can answer: the current view and the scan's middle. Hotspots: Spots.js.
+// it questions (alsv:ask) that only it can answer: the current view and the scan's middle. Hotspots: Spots.js,
+// the guided tour: Tour.js, the ruler: Ruler.js.
 import { Box3, MathUtils, Matrix4, PerspectiveCamera, Scene, Spherical, Vector3, WebGLRenderer } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
+import { SparkRenderer, SplatEdit, SplatEditRgbaBlendMode, SplatEditSdf, SplatEditSdfType, SplatMesh } from '@sparkjsdev/spark';
 import Spots from './Spots';
 import Tools from './Tools';
+import Tour from './Tour';
+import Ruler from './Ruler';
 
 const hasWebgl2 = () => {
 	try {
@@ -55,6 +58,9 @@ const TURNS = { ArrowLeft: 1, ArrowRight: -1 };
 const ORBIT = { ArrowLeft: [ 1, 0 ], ArrowRight: [ -1, 0 ], ArrowUp: [ 0, -1 ], ArrowDown: [ 0, 1 ] };
 const ZOOM = { Equal: -1, NumpadAdd: -1, Minus: 1, NumpadSubtract: 1 };
 
+// slow at the start and the end
+const ease = ( t ) => ( t < 0.5 ? 4 * t * t * t : 1 - ( ( ( ( -2 * t ) + 2 ) ** 3 ) / 2 ) );
+
 export default class Viewer {
 	constructor( el, config, messages ) {
 		this.el = el;
@@ -84,6 +90,7 @@ export default class Viewer {
 		// a visitor who turns the scan stops it turning on its own
 		this.controls.addEventListener( 'start', () => {
 			this.touched = true;
+			this.glider = null;
 			this.stopSpin();
 		} );
 
@@ -98,7 +105,13 @@ export default class Viewer {
 		this.progress.hidden = true;
 		this.spots = new Spots( this );
 		this.tools = new Tools( this );
+		this.tour = new Tour( this );
+		this.ruler = new Ruler( this );
 		this.placeEvents();
+		// a touch, a drag, the wheel or a key stops a glide (the tour's, the intro's) where it is
+		[ 'pointerdown', 'wheel', 'keydown' ].forEach( ( type ) => this.listen( this.canvas, type, () => {
+			this.glider = null;
+		}, { passive: true } ) );
 
 		this.resize = this.resize.bind( this );
 		this.resizer = new this.window.ResizeObserver( this.resize );
@@ -154,6 +167,10 @@ export default class Viewer {
 		return 'auto' === quality && phone ? Math.min( screen, 1.25 ) : screen;
 	}
 
+	lessMotion() {
+		return this.window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	}
+
 	stopSpin() {
 		if ( this.controls.autoRotate ) {
 			this.spin = false;
@@ -166,13 +183,16 @@ export default class Viewer {
 	reset() {
 		this.touched = false;
 		this.spin = null;
+		this.tour.restart();
 		this.setCamera();
 	}
 
 	frame( time ) {
 		const seconds = this.time ? Math.min( ( time - this.time ) / 1000, 0.1 ) : 0;
 		this.time = time;
-		if ( this.walking() ) {
+		if ( this.glider ) {
+			this.glide( time );
+		} else if ( this.walking() ) {
 			this.walkStep( seconds );
 		} else {
 			// turning on its own (once the scan is framed) moves the view as a visitor would: a later change (the
@@ -185,6 +205,7 @@ export default class Viewer {
 		}
 		if ( this.mesh ) {
 			this.spots.frame();
+			this.ruler.frame();
 		}
 		this.renderer.render( this.scene, this.camera );
 	}
@@ -196,6 +217,7 @@ export default class Viewer {
 		const old = this.scan;
 		const scan = config.scan;
 		this.scan = scan;
+		this.editor = !! config.editor;
 		// a new turn, a new start view or a new mode frames the scan again, unless someone is looking around
 		const key = ( value ) => JSON.stringify( value );
 		if ( old && ( key( old.transform ) !== key( scan.transform ) || key( [ old.camera.mode, old.camera.position, old.camera.target ] ) !== key( [ scan.camera.mode, scan.camera.position, scan.camera.target ] ) ) ) {
@@ -212,7 +234,9 @@ export default class Viewer {
 			this.resize();
 		}
 		this.spots.set( scan.hotspots, !! config.editor );
-		this.tools.set( scan.toolbar, scan.hotspots.length > 0 );
+		this.ruler.set( scan.measure, scan.toolbar.measure && scan.measure.scale > 0 );
+		this.tools.set( scan.toolbar, scan.hotspots.length > 0, scan.measure.scale > 0 );
+		this.tour.set( scan.toolbar.tour, scan.hotspots );
 		if ( scan.file.url !== this.url ) {
 			this.load( scan.file.url, scan.file.format );
 		}
@@ -249,6 +273,10 @@ export default class Viewer {
 			this.el.classList.add( 'alsv_ready' );
 			this.place();
 			this.setCamera();
+			// once per page, never in the editor's preview (it has a button for it)
+			if ( 'fly' === this.scan.intro && ! this.editor && ! this.introDone ) {
+				this.intro();
+			}
 		} ).catch( () => {
 			if ( this.mesh === mesh ) {
 				this.progress.hidden = true;
@@ -272,12 +300,59 @@ export default class Viewer {
 		this.mesh.rotation.set( MathUtils.degToRad( rotX ), MathUtils.degToRad( rotY ), MathUtils.degToRad( rotZ ) );
 		this.mesh.scale.setScalar( scale );
 		this.mesh.position.set( ...offset );
+		this.crop();
 		this.mesh.updateMatrixWorld( true );
+	}
+
+	// The crop box, at drawing time only (the file stays as it is): Spark's SplatEdit with a box SDF, turned inside
+	// out, gives every splat outside the box no opacity. A child of the scan, so the box is in its own coordinates.
+	crop() {
+		const crop = this.scan.crop;
+		if ( ! this.cutter ) {
+			if ( ! crop ) {
+				return;
+			}
+			const edit = new SplatEdit( { rgbaBlendMode: SplatEditRgbaBlendMode.MULTIPLY, invert: true } );
+			const box = new SplatEditSdf( { type: SplatEditSdfType.BOX, opacity: 0 } );
+			edit.add( box );
+			this.cutter = { edit, box };
+		}
+		const { edit, box } = this.cutter;
+		if ( edit.parent !== this.mesh ) {
+			this.mesh.add( edit );
+		}
+		edit.visible = !! crop;
+		if ( crop ) {
+			const min = new Vector3( ...crop.min );
+			const max = new Vector3( ...crop.max );
+			box.position.copy( min ).add( max ).multiplyScalar( 0.5 );
+			// a box SDF's size is half of each side
+			box.scale.copy( max ).sub( min ).multiplyScalar( 0.5 );
+		}
+	}
+
+	// a point in the scan's own coordinates that the crop box keeps (picking and the hotspots' checks: a ray
+	// still hits the hidden splats)
+	keeps( point ) {
+		const crop = this.scan.crop;
+		const margin = this.radius / 1000;
+		return ! crop || [ 'x', 'y', 'z' ].every( ( axis, index ) => point[ axis ] >= crop.min[ index ] - margin && point[ axis ] <= crop.max[ index ] + margin );
+	}
+
+	// the scan's main part in its own coordinates, inside the crop box
+	localPart() {
+		const crop = this.scan.crop;
+		if ( ! crop ) {
+			return this.localBox.clone();
+		}
+		const cut = new Box3( new Vector3( ...crop.min ), new Vector3( ...crop.max ) );
+		const part = this.localBox.clone().intersect( cut );
+		return part.isEmpty() ? cut : part;
 	}
 
 	// the scan's main part where it stands now
 	box() {
-		return this.localBox.clone().applyMatrix4( this.mesh.matrixWorld );
+		return this.localPart().applyMatrix4( this.mesh.matrixWorld );
 	}
 
 	// the saved view, or one that frames the scan
@@ -299,6 +374,7 @@ export default class Viewer {
 		if ( ! this.ready || this.touched ) {
 			return;
 		}
+		this.glider = null;
 		const box = this.box();
 		const center = box.getCenter( new Vector3() );
 		this.radius = Math.max( box.getSize( new Vector3() ).length() / 2, 0.01 );
@@ -326,6 +402,90 @@ export default class Viewer {
 			this.camera.position.copy( center ).add( new Vector3( 0, this.radius * 0.3, distance ) );
 		}
 		this.controls.update();
+	}
+
+	// the point the camera looks at: the orbit's middle, or a point ahead when walking
+	target() {
+		return this.walking()
+			? this.camera.position.clone().add( this.camera.getWorldDirection( new Vector3() ).multiplyScalar( this.radius ) )
+			: this.controls.target.clone();
+	}
+
+	// the camera at a place, looking at a point
+	view( position, target ) {
+		this.camera.position.copy( position );
+		if ( this.walking() ) {
+			this.lookAt( target );
+		} else {
+			this.controls.target.copy( target );
+			this.camera.lookAt( target );
+		}
+	}
+
+	// Glides the camera to a view (the tour, the intro), or jumps for visitors who ask for less motion. Around the
+	// scan it swings around the moving middle, so it never passes through the scan; inside it goes straight.
+	glideTo( position, target, duration ) {
+		this.glider = null;
+		if ( this.lessMotion() || ! duration ) {
+			this.view( position, target );
+			if ( ! this.walking() ) {
+				this.controls.update();
+			}
+			return;
+		}
+		const from = { position: this.camera.position.clone(), target: this.target() };
+		const around = [ from, { position, target } ].map( ( end ) => new Spherical().setFromVector3( end.position.clone().sub( end.target ) ) );
+		// the shorter way around
+		const turn = ( ( ( ( around[ 1 ].theta - around[ 0 ].theta ) % ( 2 * Math.PI ) ) + ( 3 * Math.PI ) ) % ( 2 * Math.PI ) ) - Math.PI;
+		this.glider = { from, to: { position: position.clone(), target: target.clone() }, around, turn, duration, start: null };
+	}
+
+	// one frame of the glide, by time
+	glide( time ) {
+		const glider = this.glider;
+		glider.start ??= time;
+		const share = Math.min( ( time - glider.start ) / glider.duration, 1 );
+		const k = ease( share );
+		const target = glider.from.target.clone().lerp( glider.to.target, k );
+		let position;
+		if ( this.walking() ) {
+			position = glider.from.position.clone().lerp( glider.to.position, k );
+		} else {
+			const [ a, b ] = glider.around;
+			const at = new Spherical( MathUtils.lerp( a.radius, b.radius, k ), MathUtils.lerp( a.phi, b.phi, k ), a.theta + ( glider.turn * k ) );
+			position = target.clone().add( new Vector3().setFromSpherical( at ) );
+		}
+		this.view( position, target );
+		if ( share >= 1 ) {
+			this.glider = null;
+			if ( ! this.walking() ) {
+				this.controls.update();
+			}
+		}
+	}
+
+	// the intro: once the scan is there, the camera glides in from further out and a little turned to the start
+	// view. Skipped for visitors who ask for less motion; any touch, drag or key stops it.
+	intro() {
+		this.introDone = true;
+		if ( ! this.ready || this.lessMotion() ) {
+			return false;
+		}
+		const end = { position: this.camera.position.clone(), target: this.target() };
+		let start;
+		if ( this.walking() ) {
+			const back = this.camera.getWorldDirection( new Vector3() ).multiplyScalar( -this.radius * 0.8 );
+			start = end.position.clone().add( back ).add( new Vector3( 0, this.radius * 0.25, 0 ) );
+		} else {
+			const around = new Spherical().setFromVector3( end.position.clone().sub( end.target ) );
+			around.radius = Math.min( around.radius * 2.2, this.controls.maxDistance );
+			around.theta += 1.1;
+			around.phi = MathUtils.clamp( around.phi - 0.35, 0.1, Math.PI - 0.1 );
+			start = end.target.clone().add( new Vector3().setFromSpherical( around ) );
+		}
+		this.view( start, end.target );
+		this.glideTo( end.position, end.target, 2600 );
+		return true;
 	}
 
 	// walk mode: turn the camera toward a point
@@ -546,7 +706,21 @@ export default class Viewer {
 		if ( this.ready && 'center' === type ) {
 			// the shift that puts the middle of the turned and sized scan at 0, 0, 0
 			const m = new Matrix4().compose( new Vector3(), this.mesh.quaternion, this.mesh.scale );
-			answer = { offset: round( this.localBox.clone().applyMatrix4( m ).getCenter( new Vector3() ).negate() ) };
+			answer = { offset: round( this.localPart().applyMatrix4( m ).getCenter( new Vector3() ).negate() ) };
+		}
+		if ( this.ready && 'bounds' === type ) {
+			// the crop sliders' range, in the scan's own coordinates: every splat, but far-off strays only up to
+			// the main part's own size away from it
+			const all = this.mesh.getBoundingBox( true );
+			const size = this.localBox.getSize( new Vector3() );
+			const near = this.localBox.clone().expandByVector( size );
+			all.intersect( near );
+			answer = { min: round( all.min ), max: round( all.max ) };
+		}
+		if ( this.ready && 'intro' === type ) {
+			// the editor's "Play the intro": from the start view
+			this.reset();
+			answer = { played: this.intro() };
 		}
 		this.el.dispatchEvent( new this.window.CustomEvent( 'alsv:reply', { detail: { id, type, ok: !! answer, ...answer } } ) );
 	}
@@ -557,6 +731,8 @@ export default class Viewer {
 		( this.unlisten || [] ).forEach( ( off ) => off() );
 		this.spots?.destroy();
 		this.tools?.destroy();
+		this.tour?.destroy();
+		this.ruler?.destroy();
 		this.hint?.remove();
 		if ( this.renderer ) {
 			this.renderer.setAnimationLoop( null );
@@ -567,6 +743,6 @@ export default class Viewer {
 			this.progress.remove();
 		}
 		this.stage.querySelector( '.alsv_note' )?.remove();
-		this.el.classList.remove( 'alsv_ready', 'alsv_placing' );
+		this.el.classList.remove( 'alsv_ready', 'alsv_placing', 'alsv_measuring' );
 	}
 }

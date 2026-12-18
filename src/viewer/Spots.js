@@ -29,19 +29,26 @@ export default class Spots {
 
 	// the scan point under a place on the canvas, in the scan's own coordinates, or null
 	pick( x, y ) {
-		const { canvas, camera, mesh } = this.viewer;
+		const { canvas, camera } = this.viewer;
 		const rect = canvas.getBoundingClientRect();
 		const point = new Vector2( ( ( ( x - rect.left ) / rect.width ) * 2 ) - 1, 1 - ( ( ( y - rect.top ) / rect.height ) * 2 ) );
 		this.raycaster.setFromCamera( point, camera );
 		this.raycaster.near = 0;
 		this.raycaster.far = Infinity;
-		const hits = [];
-		mesh.raycast( this.raycaster, hits );
+		const hits = this.hits();
 		if ( ! hits.length ) {
 			return null;
 		}
 		const nearest = hits.reduce( ( a, b ) => ( b.distance < a.distance ? b : a ) );
-		return round( mesh.worldToLocal( nearest.point.clone() ) );
+		return round( nearest.local );
+	}
+
+	// the raycaster's hits on splats the crop box keeps, each with its point in the scan's own coordinates
+	hits() {
+		const { mesh } = this.viewer;
+		const hits = [];
+		mesh.raycast( this.raycaster, hits );
+		return hits.map( ( hit ) => ( { ...hit, local: mesh.worldToLocal( hit.point.clone() ) } ) ).filter( ( hit ) => this.viewer.keeps( hit.local ) );
 	}
 
 	// tell the block (editor only)
@@ -66,6 +73,7 @@ export default class Spots {
 			this.show( again, false );
 		}
 		this.select( this.selected );
+		this.mark( this.marked );
 	}
 
 	item( spot, index ) {
@@ -232,6 +240,12 @@ export default class Spots {
 		this.items.forEach( ( item ) => item.el.classList.toggle( 'alsv_spot_selected', item.spot.id === id ) );
 	}
 
+	// the guided tour's stop
+	mark( id ) {
+		this.marked = id;
+		this.items.forEach( ( item ) => item.el.classList.toggle( 'alsv_spot_tour', item.spot.id === id ) );
+	}
+
 	// every frame: each hotspot where its point is on the screen, then check() for hotspots behind the scan
 	frame() {
 		const { camera, mesh, ready, stage } = this.viewer;
@@ -284,17 +298,13 @@ export default class Spots {
 
 	// dim a hotspot when the scan is between it and the camera
 	hide( item ) {
-		const { camera, mesh, radius } = this.viewer;
+		const { camera, radius } = this.viewer;
 		const direction = item.world.clone().sub( camera.position );
 		const distance = direction.length();
 		this.raycaster.set( camera.position, direction.normalize() );
 		this.raycaster.near = 0;
 		this.raycaster.far = Math.max( distance - ( radius * 0.03 ), 0 );
-		const hits = [];
-		if ( this.raycaster.far > 0 ) {
-			mesh.raycast( this.raycaster, hits );
-		}
-		item.behind = hits.length > 0;
+		item.behind = this.raycaster.far > 0 && this.hits().length > 0;
 		item.el.classList.toggle( 'alsv_spot_behind', item.behind );
 	}
 

@@ -182,6 +182,13 @@
 	object-fit: cover;
 }
 
+// the ruler's real distance and unit (Settings/MeasurePanel.js)
+.alsvMeasure {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
 // the scan's shortcode, in the Help panel of a scan under 3D Scans (Settings/Shortcode.js)
 .alsvShortcode {
 	margin-block-start: 16px;

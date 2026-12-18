@@ -173,6 +173,12 @@
 	border-width: 4px;
 }
 
+// the guided tour's stop
+.alsv_spot_tour .alsv_spot_dot {
+	transform: scale(1.12);
+	background: rgba(20, 24, 28, 0.9);
+}
+
 .alsv_spot:hover .alsv_spot_dot,
 .alsv_spot_open .alsv_spot_dot {
 	transform: scale(1.12);
@@ -384,6 +390,134 @@
 		height: 20px;
 		fill: currentcolor;
 	}
+}
+
+// the guided tour (src/viewer/Tour.js): Previous, "2 / 7" with the stop's
+// title and text, Next
+.alsv_tour {
+	position: absolute;
+	z-index: 2;
+	inset-block-start: 12px;
+	inset-inline-start: 12px;
+	display: none;
+	gap: 6px;
+	align-items: flex-start;
+	max-width: min(380px, calc(100% - 24px));
+}
+
+.alsv_ready .alsv_tour {
+	display: flex;
+}
+
+.alsv_tour .alsv_tool {
+	flex: none;
+}
+
+.alsv_tour_status {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 36px;
+	justify-content: center;
+	padding: 6px 10px;
+	border-radius: 8px;
+	background: rgba(20, 24, 28, 0.78);
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+	color: #fff;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.alsv_tour_count {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.alsv_tour_title {
+	font-weight: 600;
+}
+
+// a long text: three lines here, the whole of it in the hotspot's card
+.alsv_tour_text {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	white-space: pre-line;
+}
+
+// the ruler (src/viewer/Ruler.js): its line and ends over the canvas, and
+// what it says
+.alsv_measuring .alsv_canvas {
+	cursor: crosshair;
+}
+
+.alsv_ruler {
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.alsv_ruler_line {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+
+	line {
+		stroke: var(--alsv-spot, #fff);
+		stroke-width: 2;
+		stroke-dasharray: 6 4;
+		filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+	}
+}
+
+// the screen point is the end's middle, as a hotspot's
+.alsv_ruler_end {
+	position: absolute;
+	top: -6px;
+	left: -6px;
+	width: 12px;
+	height: 12px;
+	border: 2px solid var(--alsv-spot, #fff);
+	border-radius: 50%;
+	background: rgba(20, 24, 28, 0.66);
+}
+
+.alsv_ruler_label {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: max-content;
+	margin: -30px 0 0;
+	padding: 2px 8px;
+	border-radius: 6px;
+	background: rgba(20, 24, 28, 0.84);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+	translate: -50% 0;
+}
+
+.alsv_ruler_status {
+	position: absolute;
+	z-index: 2;
+	inset-inline: 50%;
+	inset-block-end: 60px;
+	width: max-content;
+	max-width: calc(100% - 32px);
+	padding: 6px 12px;
+	transform: translateX(-50%);
+	border-radius: 8px;
+	background: rgba(20, 24, 28, 0.78);
+	color: #f3f5f7;
+	font-size: 13px;
+	line-height: 1.4;
+	text-align: center;
 }
 
 // the visitor hid the hotspots
